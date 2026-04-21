@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import io
-import zipfile
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -12,8 +9,8 @@ import streamlit as st
 
 
 DATASET_URL = "https://www.kaggle.com/api/v1/datasets/download/sudalairajkumar/covid19-in-india"
-CSV_NAME = "covid_vaccine_statewise.csv"
 BASE_DIR = Path(__file__).resolve().parent
+CSV_NAME = "covid_vaccine_statewise.csv"
 LOCAL_CSV = BASE_DIR / CSV_NAME
 
 
@@ -37,19 +34,20 @@ def resolve_column(columns: list[str], candidates: list[str]) -> str:
 
 @st.cache_data(show_spinner=False)
 def load_dataset() -> pd.DataFrame:
-    if LOCAL_CSV.exists():
-        return pd.read_csv(LOCAL_CSV)
+    if not LOCAL_CSV.exists():
+        raise FileNotFoundError(
+            f"{CSV_NAME} was not found next to streamlit_app.py. Keep the CSV in the repo root for deployment."
+        )
 
-    request = Request(DATASET_URL, headers={"User-Agent": "Mozilla/5.0"})
-    with urlopen(request) as response:
-        payload = response.read()
-
-    if payload[:2] == b"PK":
-        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-            with archive.open(CSV_NAME) as csv_file:
-                return pd.read_csv(csv_file)
-
-    return pd.read_csv(io.BytesIO(payload))
+    usecols = [
+        "State",
+        "Updated On",
+        "First Dose Administered",
+        "Second Dose Administered",
+        "Male (Doses Administered)",
+        "Female (Doses Administered)",
+    ]
+    return pd.read_csv(LOCAL_CSV, usecols=usecols)
 
 
 @st.cache_data(show_spinner=False)
@@ -97,7 +95,6 @@ def prepare_data(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, str, str
     for column in ["First Dose", "Second Dose", "Male", "Female"]:
         latest[column] = pd.to_numeric(latest[column], errors="coerce")
 
-    india_totals = latest[["First Dose", "Second Dose", "Male", "Female"]].sum()
     return df, latest, date_col, first_col, second_col, male_col, female_col
 
 

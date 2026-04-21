@@ -102,7 +102,7 @@ Use [Streamlit Community Cloud](https://streamlit.io/cloud).
 1. Push this folder to a public GitHub repository.
 2. Ensure `streamlit_app.py` is in repo root.
 3. Ensure `requirements.txt` is in repo root.
-4. Keep `covid_vaccine_statewise.csv` in the repo for reliable runtime.
+4. Keep `covid_vaccine_statewise.csv` in the repo so the app loads data directly without a network fetch.
 5. In Streamlit Community Cloud, connect the repo and deploy.
 
 ## Tech stack
@@ -133,6 +133,6 @@ Use [Streamlit Community Cloud](https://streamlit.io/cloud).
 
 ## Notes
 
-- The app first tries to load local `covid_vaccine_statewise.csv`.
-- If missing, it falls back to public Kaggle download endpoint.
-- For hosting stability, keeping the CSV in the repository is recommended.
+- The Streamlit app reads `covid_vaccine_statewise.csv` from the deployed repository.
+- This is the fastest and most reliable setup for a public shareable link on Streamlit Community Cloud.
+- If the CSV is missing, the app will stop with a clear error.
